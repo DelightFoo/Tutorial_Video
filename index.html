@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Video FAQ Repository</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root{
+    --bg:#12151B;
+    --panel:#181C24;
+    --stage:#0B0D11;
+    --border:#262B35;
+    --border-soft:#1E222B;
+    --gold:#C9A227;
+    --gold-dim:#7A6A2E;
+    --text:black;
+    --text-dim:#8B93A0;
+    --text-faint:#565D6B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:var(--bg);}
+  body{
+    font-family:'Inter',sans-serif;
+    color:var(--text);
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+  }
+
+  /* ---------- Sidebar ---------- */
+  #sidebar{
+    width:280px;
+    min-width:280px;
+    background:white;
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+  }
+  #brand{
+    padding:22px 20px 16px;
+	background: #476bd7;
+  }
+  #brand .logo{
+    height:28px;
+    max-width:180px;
+    object-fit:contain;
+    display:block;
+    margin-bottom:10px;
+  }
+  #brand .mark{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    color:var(--gold);
+    text-transform:uppercase;
+  }
+  #brand h1{
+    font-family:'Source Serif 4',serif;
+    font-weight:600;
+    font-size:19px;
+    margin:6px 0 0;
+    letter-spacing:0.01em;
+Color: white;
+  }
+  #folders{
+    flex:1;
+    overflow-y:auto;
+    padding:10px 0;
+  }
+  .folder-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px 20px;
+    cursor:pointer;
+    border-left:2px solid transparent;
+    user-select:none;
+  }
+  .folder-head:hover{ background:rgba(255,255,255,0.02); }
+  .folder.open > .folder-head{
+    border-left:2px solid var(--gold);
+    background:rgba(201,162,39,0.06);
+  }
+  .folder-name{
+    font-size:14px;
+    font-weight:500;
+    letter-spacing:0.01em;
+  }
+  .folder.open .folder-name{ color:var(--gold); }
+  .folder-count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+  }
+  .folder.open .folder-count{ color:var(--gold-dim); }
+  .chevron{
+    display:inline-block;
+    margin-left:8px;
+    font-size:10px;
+    color:var(--text-faint);
+    transition:transform 0.15s ease;
+  }
+  .folder.open .chevron{ transform:rotate(90deg); color:var(--gold); }
+  .folder-head-left{ display:flex; align-items:center; }
+
+  .video-list{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.2s ease;
+  }
+  .folder.open .video-list{ max-height:600px; }
+  .video-item{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    padding:9px 20px 9px 34px;
+    cursor:pointer;
+    font-size:13px;
+    color:var(--text-dim);
+    border-left:2px solid transparent;
+  }
+  .video-item:hover{ color:var(--text); background:rgba(255,255,255,0.02); }
+  .video-item.active{
+    color:var(--text);
+    border-left:2px solid var(--gold);
+    background:rgba(201,162,39,0.08);
+  }
+  .video-item .idx{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    min-width:16px;
+  }
+  .video-item.active .idx{ color:var(--gold); }
+
+  /* ---------- Main panel ---------- */
+  #main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  #topbar{
+    padding:20px 32px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+background: #476bd7;
+  }
+  #topbar .breadcrumb{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:white;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  #topbar h2{
+    font-family:'Source Serif 4',serif;
+    font-weight:600;
+    font-size:22px;
+    margin:0;
+  }
+
+  #stage{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:white;
+    padding:32px;
+  }
+  #player-wrap{
+    width:100%;
+    max-width:920px;
+  }
+  video{
+    width:100%;
+    max-height:70vh;
+    background:#000;
+    border:1px solid var(--border);
+    display:block;
+  }
+  #empty{
+    text-align:center;
+    color:var(--text-faint);
+    max-width:340px;
+  }
+  #empty .glyph{
+    font-family:'Source Serif 4',serif;
+    font-size:36px;
+    color:var(--gold-dim);
+    margin-bottom:10px;
+  }
+  #empty p{
+    font-size:14px;
+    line-height:1.6;
+    margin:0;
+  }
+  #no-src{
+    text-align:center;
+    color:var(--text-faint);
+    font-size:13px;
+    padding:60px 20px;
+    border:1px dashed var(--border);
+  }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--border); border-radius:4px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div id="brand">
+    <img class="logo" src="logo.png" alt="Company logo" onerror="this.style.display='none'">
+    <h1>Tutorial</h1>
+  </div>
+  <div id="folders"></div>
+</div>
+
+<div id="main">
+  <div id="topbar">
+    <div>
+      <div class="breadcrumb" id="crumb">Get started</div>
+      <h2 id="title">Select a video</h2>
+    </div>
+  </div>
+  <div id="stage"></div>
+</div>
+
+<script>
+  // ---- Edit this data to add your own folders and videos ----
+  // src: "" means no video attached yet (shows a placeholder in the player)
+
+  const DATA = [
+    {
+      name: "Sales",
+      videos: [
+        { title: "How to log a new sales order", src: "" },
+        { title: "Applying discounts correctly", src: "" },
+        { title: "Handling a cancelled sale", src: "" }
+      ]
+    },
+    {
+      name: "Sales",
+      videos: [
+        { title: "How to log a new sales order", src: "" },
+        { title: "Applying discounts correctly", src: "" },
+        { title: "Handling a cancelled sale", src: "" }
+      ]
+    },
+    {
+      name: "Invoice",
+      videos: [
+        { title: "Creating an invoice from an order", src: "" },
+        { title: "Issuing a credit note", src: "" }
+      ]
+    },
+    {
+      name: "Receipt",
+      videos: [
+        { title: "Recording a customer receipt", src: "" },
+        { title: "Matching receipts to invoices", src: "" }
+      ]
+    },
+    {
+      name: "Payment Voucher",
+      videos: [
+        { title: "Raising a payment voucher", src: "" },
+        { title: "Getting voucher approval", src: "" }
+      ]
+    },
+    {
+      name: "Report",
+      videos: [
+        { title: "Running the monthly summary report", src: "" },
+        { title: "Exporting reports to Excel", src: "" }
+      ]
+    }
+  ];
+
+  const foldersEl = document.getElementById('folders');
+  const stageEl = document.getElementById('stage');
+  const titleEl = document.getElementById('title');
+  const crumbEl = document.getElementById('crumb');
+
+  function renderEmptyStage(){
+    stageEl.innerHTML = `
+      <div id="empty">
+        <div class="glyph">&#9633;</div>
+        <p>Pick a folder on the left, then choose a video to play it here.</p>
+      </div>`;
+  }
+
+  function renderVideo(folderName, video){
+    crumbEl.textContent = folderName;
+    titleEl.textContent = video.title;
+    if(video.src){
+      stageEl.innerHTML = `
+        <div id="player-wrap">
+          <video controls src="${video.src}"></video>
+        </div>`;
+    } else {
+      stageEl.innerHTML = `
+        <div id="player-wrap">
+          <div id="no-src">No video file added yet for this topic.<br>Set a "src" in the DATA list to attach one.</div>
+        </div>`;
+    }
+  }
+
+  function build(){
+    DATA.forEach((folder, fIdx) => {
+      const folderEl = document.createElement('div');
+      folderEl.className = 'folder';
+
+      const head = document.createElement('div');
+      head.className = 'folder-head';
+      head.innerHTML = `
+        <div class="folder-head-left">
+          <span class="chevron">&#9656;</span>
+          <span class="folder-name">${folder.name}</span>
+        </div>
+        <span class="folder-count">${String(folder.videos.length).padStart(2,'0')}</span>`;
+      head.addEventListener('click', () => {
+        const isOpen = folderEl.classList.contains('open');
+        document.querySelectorAll('.folder').forEach(f => f.classList.remove('open'));
+        if(!isOpen) folderEl.classList.add('open');
+      });
+
+      const list = document.createElement('div');
+      list.className = 'video-list';
+      folder.videos.forEach((video, vIdx) => {
+        const item = document.createElement('div');
+        item.className = 'video-item';
+        item.innerHTML = `<span class="idx">${String(vIdx+1).padStart(2,'0')}</span><span>${video.title}</span>`;
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.video-item').forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          renderVideo(folder.name, video);
+        });
+        list.appendChild(item);
+      });
+
+      folderEl.appendChild(head);
+      folderEl.appendChild(list);
+      foldersEl.appendChild(folderEl);
+    });
+  }
+
+  build();
+  renderEmptyStage();
+</script>
+</body>
+</html>
